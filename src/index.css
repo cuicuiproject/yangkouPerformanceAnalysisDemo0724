@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme {
+  --color-purple-50: #faf2fb;
+  --color-purple-100: #f3e2f7;
+  --color-purple-200: #e6c5f0;
+  --color-purple-300: #d39be4;
+  --color-purple-400: #b96ad3;
+  --color-purple-500: #8d28ad;
+  --color-purple-600: #6b1785;
+  --color-purple-700: #57116d;
+  --color-purple-800: #48105a;
+  --color-purple-900: #3c1049;
+  --color-purple-950: #25062d;
+}
+
+:root {
+  --primary-color: #6b1785;
+}

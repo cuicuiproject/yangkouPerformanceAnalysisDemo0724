@@ -1,0 +1,6 @@
+{
+  "name": "专户基础信息与业绩分析系统",
+  "description": "专户基础信息维护与深度分析系统，包含多条件检索、多级分类级联、业绩基准配置、Excel导入导出及图表分析。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
