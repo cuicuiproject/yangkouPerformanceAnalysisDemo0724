@@ -48,6 +48,7 @@ export interface AccountPerformanceData {
   tagCode: string;             // 6. 标签代码
   productType: string;         // 7. 产品类型 (委外/委内)
   benchmarkName: string;       // 8. 业绩比较基准
+  strategyCode?: string;       // 策略代码
 
   // 2. 收益率(%) (7个)
   return1M: number;            // 9. 近1月收益率

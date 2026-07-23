@@ -118,6 +118,7 @@ export function generatePerformanceData(account: SpecialAccount): AccountPerform
     tagCode,
     productType,
     benchmarkName,
+    strategyCode: account.strategyCode || '',
 
     return1M,
     return3M,

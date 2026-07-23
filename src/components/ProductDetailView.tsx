@@ -367,16 +367,6 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
           <ArrowLeft className="w-4 h-4 text-purple-700 group-hover:-translate-x-0.5 transition-transform" />
           <span>返回专户业绩列表</span>
         </button>
-
-        <div className="flex items-center space-x-3">
-          <button
-            onClick={handleExportProductExcel}
-            className="flex items-center space-x-1.5 px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-semibold shadow-xs transition-all"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>导出该产品完整单页报告</span>
-          </button>
-        </div>
       </div>
 
       {/* Main Banner Card */}
@@ -386,12 +376,6 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
             <div className="flex items-center space-x-2 flex-wrap gap-y-1">
               <span className="px-2.5 py-0.5 rounded-lg bg-purple-800 text-purple-200 border border-purple-600 font-mono text-xs font-bold">
                 {account.accountCode}
-              </span>
-              <span className={`px-2 py-0.5 rounded-md text-xs font-bold ${
-                account.status === '在存' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' :
-                'bg-amber-500/20 text-amber-300 border border-amber-400/30'
-              }`}>
-                {account.status}
               </span>
               <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-purple-700/60 text-purple-200 border border-purple-500/40">
                 {account.managementType}

@@ -20,13 +20,31 @@ import {
   ShieldAlert,
   BarChart2,
   ExternalLink,
-  Calendar,
-  Clock
+  Calendar
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 
 interface PerformanceAnalysisViewProps {
   accounts: SpecialAccount[];
+}
+
+export type TimeIntervalKey = 'YTD' | '1M' | '3M' | '6M' | '1Y' | 'Inception' | 'custom';
+
+export const ALL_TIME_INTERVALS: { key: TimeIntervalKey; label: string }[] = [
+  { key: '1M', label: '近1月' },
+  { key: '3M', label: '近3月' },
+  { key: '6M', label: '近6月' },
+  { key: '1Y', label: '近1年' },
+  { key: 'YTD', label: '今年以来' },
+  { key: 'Inception', label: '成立以来' },
+  { key: 'custom', label: '自定义区间' },
+];
+
+interface ColumnDef {
+  key: string;
+  label: string;
+  unit?: string;
+  intervalKey?: TimeIntervalKey;
 }
 
 // 10 Column Groups Definition
@@ -36,7 +54,7 @@ interface ColumnGroupDef {
   colorBg: string;
   colorText: string;
   borderColor: string;
-  cols: { key: string; label: string; unit?: string }[];
+  cols: ColumnDef[];
 }
 
 function hashSeed(seedStr: string): number {
@@ -73,13 +91,13 @@ const COLUMN_GROUPS: ColumnGroupDef[] = [
     colorText: 'text-rose-900',
     borderColor: 'border-rose-200',
     cols: [
-      { key: 'intervalReturn', label: '区间收益率', unit: '%' },
-      { key: 'intervalBmReturn', label: '基准区间收益', unit: '%' },
-      { key: 'intervalExcess', label: '区间超额收益', unit: '%' },
-      { key: 'annualizedReturn', label: '区间年化收益', unit: '%' },
-      { key: 'intervalVol', label: '区间波动率', unit: '%' },
-      { key: 'intervalMaxDd', label: '区间最大回撤', unit: '%' },
-      { key: 'intervalSharpe', label: '区间夏普比率' },
+      { key: 'intervalReturn', label: '收益率', unit: '%', intervalKey: 'custom' },
+      { key: 'intervalBmReturn', label: '基准收益', unit: '%', intervalKey: 'custom' },
+      { key: 'intervalExcess', label: '超额收益', unit: '%', intervalKey: 'custom' },
+      { key: 'annualizedReturn', label: '年化收益', unit: '%', intervalKey: 'custom' },
+      { key: 'intervalVol', label: '波动率', unit: '%', intervalKey: 'custom' },
+      { key: 'intervalMaxDd', label: '最大回撤', unit: '%', intervalKey: 'custom' },
+      { key: 'intervalSharpe', label: '夏普比率', intervalKey: 'custom' },
     ]
   },
   {
@@ -89,13 +107,13 @@ const COLUMN_GROUPS: ColumnGroupDef[] = [
     colorText: 'text-rose-900',
     borderColor: 'border-rose-200',
     cols: [
-      { key: 'return1M', label: '近1月收益率', unit: '%' },
-      { key: 'return3M', label: '近3月收益率', unit: '%' },
-      { key: 'return6M', label: '近6月收益率', unit: '%' },
-      { key: 'return1Y', label: '近1年收益率', unit: '%' },
-      { key: 'returnYTD', label: '今年以来收益率', unit: '%' },
-      { key: 'returnInception', label: '成立以来收益率', unit: '%' },
-      { key: 'annualizedReturnYTD', label: '年化收益率(今年以来)', unit: '%' },
+      { key: 'return1M', label: '近1月', unit: '%', intervalKey: '1M' },
+      { key: 'return3M', label: '近3月', unit: '%', intervalKey: '3M' },
+      { key: 'return6M', label: '近6月', unit: '%', intervalKey: '6M' },
+      { key: 'return1Y', label: '近1年', unit: '%', intervalKey: '1Y' },
+      { key: 'returnYTD', label: '今年以来', unit: '%', intervalKey: 'YTD' },
+      { key: 'returnInception', label: '成立以来', unit: '%', intervalKey: 'Inception' },
+      { key: 'annualizedReturnYTD', label: '年化(今年以来)', unit: '%', intervalKey: 'YTD' },
     ]
   },
   {
@@ -105,11 +123,11 @@ const COLUMN_GROUPS: ColumnGroupDef[] = [
     colorText: 'text-indigo-900',
     borderColor: 'border-indigo-200',
     cols: [
-      { key: 'bmReturn1M', label: '基准近1月收益率', unit: '%' },
-      { key: 'bmReturn3M', label: '基准近3月收益率', unit: '%' },
-      { key: 'bmReturn6M', label: '基准近6月收益率', unit: '%' },
-      { key: 'bmReturn1Y', label: '基准近1年收益率', unit: '%' },
-      { key: 'bmReturnYTD', label: '基准今年以来收益率', unit: '%' },
+      { key: 'bmReturn1M', label: '近1月', unit: '%', intervalKey: '1M' },
+      { key: 'bmReturn3M', label: '近3月', unit: '%', intervalKey: '3M' },
+      { key: 'bmReturn6M', label: '近6月', unit: '%', intervalKey: '6M' },
+      { key: 'bmReturn1Y', label: '近1年', unit: '%', intervalKey: '1Y' },
+      { key: 'bmReturnYTD', label: '今年以来', unit: '%', intervalKey: 'YTD' },
     ]
   },
   {
@@ -119,11 +137,11 @@ const COLUMN_GROUPS: ColumnGroupDef[] = [
     colorText: 'text-blue-900',
     borderColor: 'border-blue-200',
     cols: [
-      { key: 'excessReturn1M', label: '近1月超额收益', unit: '%' },
-      { key: 'excessReturn3M', label: '近3月超额收益', unit: '%' },
-      { key: 'excessReturn6M', label: '近6月超额收益', unit: '%' },
-      { key: 'excessReturn1Y', label: '近1年超额收益', unit: '%' },
-      { key: 'excessReturnYTD', label: '今年以来超额收益', unit: '%' },
+      { key: 'excessReturn1M', label: '近1月', unit: '%', intervalKey: '1M' },
+      { key: 'excessReturn3M', label: '近3月', unit: '%', intervalKey: '3M' },
+      { key: 'excessReturn6M', label: '近6月', unit: '%', intervalKey: '6M' },
+      { key: 'excessReturn1Y', label: '近1年', unit: '%', intervalKey: '1Y' },
+      { key: 'excessReturnYTD', label: '今年以来', unit: '%', intervalKey: 'YTD' },
     ]
   },
   {
@@ -133,12 +151,12 @@ const COLUMN_GROUPS: ColumnGroupDef[] = [
     colorText: 'text-amber-900',
     borderColor: 'border-amber-200',
     cols: [
-      { key: 'volatility1M', label: '近1月波动率', unit: '%' },
-      { key: 'volatility3M', label: '近3月波动率', unit: '%' },
-      { key: 'volatility6M', label: '近6月波动率', unit: '%' },
-      { key: 'volatility1Y', label: '近1年波动率', unit: '%' },
-      { key: 'volatilityYTD', label: '今年以来波动率', unit: '%' },
-      { key: 'volatilityInception', label: '成立以来波动率', unit: '%' },
+      { key: 'volatility1M', label: '近1月', unit: '%', intervalKey: '1M' },
+      { key: 'volatility3M', label: '近3月', unit: '%', intervalKey: '3M' },
+      { key: 'volatility6M', label: '近6月', unit: '%', intervalKey: '6M' },
+      { key: 'volatility1Y', label: '近1年', unit: '%', intervalKey: '1Y' },
+      { key: 'volatilityYTD', label: '今年以来', unit: '%', intervalKey: 'YTD' },
+      { key: 'volatilityInception', label: '成立以来', unit: '%', intervalKey: 'Inception' },
     ]
   },
   {
@@ -148,12 +166,12 @@ const COLUMN_GROUPS: ColumnGroupDef[] = [
     colorText: 'text-rose-900',
     borderColor: 'border-rose-200',
     cols: [
-      { key: 'maxDrawdown1M', label: '近1月最大回撤', unit: '%' },
-      { key: 'maxDrawdown3M', label: '近3月最大回撤', unit: '%' },
-      { key: 'maxDrawdown6M', label: '近6月最大回撤', unit: '%' },
-      { key: 'maxDrawdown1Y', label: '近1年最大回撤', unit: '%' },
-      { key: 'maxDrawdownYTD', label: '今年以来最大回撤', unit: '%' },
-      { key: 'maxDrawdownInception', label: '成立以来最大回撤', unit: '%' },
+      { key: 'maxDrawdown1M', label: '近1月', unit: '%', intervalKey: '1M' },
+      { key: 'maxDrawdown3M', label: '近3月', unit: '%', intervalKey: '3M' },
+      { key: 'maxDrawdown6M', label: '近6月', unit: '%', intervalKey: '6M' },
+      { key: 'maxDrawdown1Y', label: '近1年', unit: '%', intervalKey: '1Y' },
+      { key: 'maxDrawdownYTD', label: '今年以来', unit: '%', intervalKey: 'YTD' },
+      { key: 'maxDrawdownInception', label: '成立以来', unit: '%', intervalKey: 'Inception' },
     ]
   },
   {
@@ -163,12 +181,12 @@ const COLUMN_GROUPS: ColumnGroupDef[] = [
     colorText: 'text-teal-900',
     borderColor: 'border-teal-200',
     cols: [
-      { key: 'sharpe1M', label: '近1月夏普比率' },
-      { key: 'sharpe3M', label: '近3月夏普比率' },
-      { key: 'sharpe6M', label: '近6月夏普比率' },
-      { key: 'sharpe1Y', label: '近1年夏普比率' },
-      { key: 'sharpeYTD', label: '今年以来夏普比率' },
-      { key: 'sharpeInception', label: '成立以来夏普比率' },
+      { key: 'sharpe1M', label: '近1月', intervalKey: '1M' },
+      { key: 'sharpe3M', label: '近3月', intervalKey: '3M' },
+      { key: 'sharpe6M', label: '近6月', intervalKey: '6M' },
+      { key: 'sharpe1Y', label: '近1年', intervalKey: '1Y' },
+      { key: 'sharpeYTD', label: '今年以来', intervalKey: 'YTD' },
+      { key: 'sharpeInception', label: '成立以来', intervalKey: 'Inception' },
     ]
   },
   {
@@ -178,12 +196,12 @@ const COLUMN_GROUPS: ColumnGroupDef[] = [
     colorText: 'text-violet-900',
     borderColor: 'border-violet-200',
     cols: [
-      { key: 'calmar1M', label: '近1月卡玛比率' },
-      { key: 'calmar3M', label: '近3月卡玛比率' },
-      { key: 'calmar6M', label: '近6月卡玛比率' },
-      { key: 'calmar1Y', label: '近1年卡玛比率' },
-      { key: 'calmarYTD', label: '今年以来卡玛比率' },
-      { key: 'calmarInception', label: '成立以来卡玛比率' },
+      { key: 'calmar1M', label: '近1月', intervalKey: '1M' },
+      { key: 'calmar3M', label: '近3月', intervalKey: '3M' },
+      { key: 'calmar6M', label: '近6月', intervalKey: '6M' },
+      { key: 'calmar1Y', label: '近1年', intervalKey: '1Y' },
+      { key: 'calmarYTD', label: '今年以来', intervalKey: 'YTD' },
+      { key: 'calmarInception', label: '成立以来', intervalKey: 'Inception' },
     ]
   },
   {
@@ -209,50 +227,118 @@ export const PerformanceAnalysisView: React.FC<PerformanceAnalysisViewProps> = (
   }, [accounts]);
 
   // Search & Filter state
-  const [searchTerm, setSearchTerm] = useState('');
-  const [categoryL1Filter, setCategoryL1Filter] = useState('');
-  const [productTypeFilter, setProductTypeFilter] = useState('');
+  const [searchTerm, setSearchTerm] = useState(''); // 专户名称 / 代码
+  const [categoryL1Filter, setCategoryL1Filter] = useState(''); // 一级分类
+  const [categoryL2Filter, setCategoryL2Filter] = useState(''); // 二级分类
+  const [categoryL3Filter, setCategoryL3Filter] = useState(''); // 三级分类
+  const [strategyCodeFilter, setStrategyCodeFilter] = useState(''); // 策略代码
+  const [productTypeFilter, setProductTypeFilter] = useState(''); // 产品类型
+  const [benchmarkFilter, setBenchmarkFilter] = useState(''); // 业绩基准
 
-  // Date Range Filter State
-  const [datePreset, setDatePreset] = useState<'YTD' | '1M' | '3M' | '6M' | '1Y' | 'Inception' | 'custom'>('YTD');
+  // Filter Option Lists
+  const categoryL1Options = useMemo(() => {
+    const set = new Set<string>();
+    performanceDataList.forEach(item => { if (item.categoryL1) set.add(item.categoryL1); });
+    return Array.from(set).sort();
+  }, [performanceDataList]);
+
+  const categoryL2Options = useMemo(() => {
+    const set = new Set<string>();
+    performanceDataList.forEach(item => {
+      if (categoryL1Filter && item.categoryL1 !== categoryL1Filter) return;
+      if (item.categoryL2) set.add(item.categoryL2);
+    });
+    return Array.from(set).sort();
+  }, [performanceDataList, categoryL1Filter]);
+
+  const categoryL3Options = useMemo(() => {
+    const set = new Set<string>();
+    performanceDataList.forEach(item => {
+      if (categoryL1Filter && item.categoryL1 !== categoryL1Filter) return;
+      if (categoryL2Filter && item.categoryL2 !== categoryL2Filter) return;
+      if (item.categoryL3) set.add(item.categoryL3);
+    });
+    return Array.from(set).sort();
+  }, [performanceDataList, categoryL1Filter, categoryL2Filter]);
+
+  const strategyCodeOptions = useMemo(() => {
+    const set = new Set<string>();
+    performanceDataList.forEach(item => { if (item.strategyCode) set.add(item.strategyCode); });
+    return Array.from(set).sort();
+  }, [performanceDataList]);
+
+  const productTypeOptions = useMemo(() => {
+    const set = new Set<string>();
+    performanceDataList.forEach(item => { if (item.productType) set.add(item.productType); });
+    return Array.from(set).sort();
+  }, [performanceDataList]);
+
+  const benchmarkOptions = useMemo(() => {
+    const set = new Set<string>();
+    performanceDataList.forEach(item => { if (item.benchmarkName) set.add(item.benchmarkName); });
+    return Array.from(set).sort();
+  }, [performanceDataList]);
+
+  const hasActiveFilter = !!(
+    searchTerm ||
+    categoryL1Filter ||
+    categoryL2Filter ||
+    categoryL3Filter ||
+    strategyCodeFilter ||
+    productTypeFilter ||
+    benchmarkFilter
+  );
+
+  const resetAllFilters = () => {
+    setSearchTerm('');
+    setCategoryL1Filter('');
+    setCategoryL2Filter('');
+    setCategoryL3Filter('');
+    setStrategyCodeFilter('');
+    setProductTypeFilter('');
+    setBenchmarkFilter('');
+  };
+
+  // Multi-select state for Time Intervals (defaults to ALL standard intervals selected)
+  const [selectedIntervals, setSelectedIntervals] = useState<Set<TimeIntervalKey>>(
+    new Set(['YTD', '1M', '3M', '6M', '1Y', 'Inception'])
+  );
+
+  const toggleInterval = (key: TimeIntervalKey) => {
+    setSelectedIntervals(prev => {
+      const next = new Set(prev);
+      if (next.has(key)) {
+        if (next.size > 1) {
+          next.delete(key);
+        }
+      } else {
+        next.add(key);
+      }
+      return next;
+    });
+  };
+
+  const handleSelectAllIntervals = () => {
+    setSelectedIntervals(new Set(['YTD', '1M', '3M', '6M', '1Y', 'Inception', 'custom']));
+  };
+
+  const handleResetIntervals = () => {
+    setSelectedIntervals(new Set(['YTD', '1M', '3M', '6M', '1Y', 'Inception']));
+  };
+
+  // Date Range Filter State for Custom Interval
   const [startDate, setStartDate] = useState('2026-01-01');
   const [endDate, setEndDate] = useState('2026-07-22');
 
-  // Applied Query State (triggers calculations for table & cards)
-  const [appliedPreset, setAppliedPreset] = useState<'YTD' | '1M' | '3M' | '6M' | '1Y' | 'Inception' | 'custom'>('YTD');
+  // Applied Query State (triggers calculations for custom interval)
   const [appliedStartDate, setAppliedStartDate] = useState('2026-01-01');
   const [appliedEndDate, setAppliedEndDate] = useState('2026-07-22');
-
-  const handleSelectPreset = (preset: 'YTD' | '1M' | '3M' | '6M' | '1Y' | 'Inception') => {
-    setDatePreset(preset);
-    const end = '2026-07-22';
-    let start = '2026-01-01';
-    if (preset === '1M') start = '2026-06-22';
-    else if (preset === '3M') start = '2026-04-22';
-    else if (preset === '6M') start = '2026-01-22';
-    else if (preset === '1Y') start = '2025-07-22';
-    else if (preset === 'Inception') start = '2024-01-01';
-
-    setStartDate(start);
-    setEndDate(end);
-
-    setAppliedPreset(preset);
-    setAppliedStartDate(start);
-    setAppliedEndDate(end);
-  };
-
-  const handleSelectCustomPreset = () => {
-    setDatePreset('custom');
-    setStartDate('');
-    setEndDate('');
-  };
 
   const handleExecuteCustomQuery = () => {
     if (!startDate || !endDate) {
       alert('请选择完整的自定义开始日期与结束日期');
       return;
     }
-    setAppliedPreset('custom');
     setAppliedStartDate(startDate);
     setAppliedEndDate(endDate);
   };
@@ -299,15 +385,22 @@ export const PerformanceAnalysisView: React.FC<PerformanceAnalysisViewProps> = (
     }
   };
 
-  // Active column groups (hide 'selectedInterval' unless 'custom' range is selected & applied)
+  // Active column groups (hide 'selectedInterval' unless 'custom' range is selected in multi-select)
   const activeColumnGroups = useMemo(() => {
     return COLUMN_GROUPS.filter(grp => {
       if (grp.key === 'selectedInterval') {
-        return appliedPreset === 'custom';
+        return selectedIntervals.has('custom');
       }
       return true;
     });
-  }, [appliedPreset]);
+  }, [selectedIntervals]);
+
+  // Check if a sub-column should be visible based on selected time intervals
+  const isColVisible = (col: ColumnDef) => {
+    if (col.key === 'accountCode' || col.key === 'accountName') return false;
+    if (col.intervalKey && !selectedIntervals.has(col.intervalKey)) return false;
+    return true;
+  };
 
   // Toggle Group Visibility
   const toggleGroup = (groupKey: string) => {
@@ -421,10 +514,17 @@ export const PerformanceAnalysisView: React.FC<PerformanceAnalysisViewProps> = (
     };
   };
 
+  const primaryInterval = useMemo<TimeIntervalKey>(() => {
+    if (selectedIntervals.has('custom')) return 'custom';
+    if (selectedIntervals.has('YTD')) return 'YTD';
+    const first = Array.from(selectedIntervals)[0];
+    return first || 'YTD';
+  }, [selectedIntervals]);
+
   // Filtered & Sorted List
   const filteredList = useMemo(() => {
     return performanceDataList.map(item => {
-      const intervalPerf = calculateIntervalPerf(item, appliedPreset, appliedStartDate, appliedEndDate);
+      const intervalPerf = calculateIntervalPerf(item, primaryInterval, appliedStartDate, appliedEndDate);
       return {
         ...item,
         ...intervalPerf
@@ -434,12 +534,14 @@ export const PerformanceAnalysisView: React.FC<PerformanceAnalysisViewProps> = (
         const kw = searchTerm.trim().toLowerCase();
         const matchCode = item.accountCode.toLowerCase().includes(kw);
         const matchName = item.accountName.toLowerCase().includes(kw);
-        const matchL1 = item.categoryL1.toLowerCase().includes(kw);
-        const matchBm = item.benchmarkName.toLowerCase().includes(kw);
-        if (!matchCode && !matchName && !matchL1 && !matchBm) return false;
+        if (!matchCode && !matchName) return false;
       }
       if (categoryL1Filter && item.categoryL1 !== categoryL1Filter) return false;
+      if (categoryL2Filter && item.categoryL2 !== categoryL2Filter) return false;
+      if (categoryL3Filter && item.categoryL3 !== categoryL3Filter) return false;
+      if (strategyCodeFilter && item.strategyCode !== strategyCodeFilter) return false;
       if (productTypeFilter && item.productType !== productTypeFilter) return false;
+      if (benchmarkFilter && item.benchmarkName !== benchmarkFilter) return false;
       return true;
     }).sort((a: any, b: any) => {
       const valA = a[sortField];
@@ -452,7 +554,7 @@ export const PerformanceAnalysisView: React.FC<PerformanceAnalysisViewProps> = (
       const strB = String(valB || '');
       return sortDirection === 'asc' ? strA.localeCompare(strB, 'zh-CN') : strB.localeCompare(strA, 'zh-CN');
     });
-  }, [performanceDataList, searchTerm, categoryL1Filter, productTypeFilter, sortField, sortDirection, appliedPreset, appliedStartDate, appliedEndDate]);
+  }, [performanceDataList, searchTerm, categoryL1Filter, categoryL2Filter, categoryL3Filter, strategyCodeFilter, productTypeFilter, benchmarkFilter, sortField, sortDirection, primaryInterval, appliedStartDate, appliedEndDate]);
 
   const presetNames: Record<string, string> = {
     YTD: '今年以来',
@@ -464,9 +566,9 @@ export const PerformanceAnalysisView: React.FC<PerformanceAnalysisViewProps> = (
     custom: '自定义区间'
   };
 
-  const currentPeriodText = appliedPreset === 'custom'
+  const currentPeriodText = primaryInterval === 'custom'
     ? `自定义区间 (${appliedStartDate} ~ ${appliedEndDate})`
-    : `${presetNames[appliedPreset] || '所选区间'} (${appliedStartDate} ~ ${appliedEndDate})`;
+    : `${presetNames[primaryInterval] || '所选区间'}`;
 
   // Summary Metrics linked to active date range
   const summaryStats = useMemo(() => {
@@ -590,61 +692,143 @@ export const PerformanceAnalysisView: React.FC<PerformanceAnalysisViewProps> = (
       {/* Control Panel: Filters & Column Group Toggles */}
       <div className="bg-white rounded-2xl p-5 shadow-xs border border-purple-100 space-y-4">
         {/* Search & Select Filters */}
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 pb-3 border-b border-gray-100">
-          <div className="flex flex-wrap items-center gap-2.5 flex-1">
-            <div className="relative min-w-[220px] flex-1 sm:flex-none">
-              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-3 border-b border-gray-100">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-x-6 gap-y-3 flex-1 items-center">
+            {/* 1. 专户名称 */}
+            <div className="flex items-center gap-2">
+              <label className="text-xs text-gray-700 shrink-0 font-normal">专户名称:</label>
               <input
                 type="text"
-                placeholder="搜索专户代码、名称或基准..."
+                placeholder="请输入专户名称/代码"
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500 bg-gray-50/50"
+                className="w-full px-3 py-1.5 text-xs rounded-md border border-sky-200/80 bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-amber-500 shadow-2xs"
               />
             </div>
 
-            <select
-              value={categoryL1Filter}
-              onChange={e => setCategoryL1Filter(e.target.value)}
-              className="px-3 py-1.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500 bg-gray-50/50 text-gray-700"
-            >
-              <option value="">全部一级分类</option>
-              <option value="固定收益类">固定收益类</option>
-              <option value="固收增强类">固收增强类</option>
-              <option value="权益类">权益类</option>
-              <option value="混合类">混合类</option>
-              <option value="现金管理类">现金管理类</option>
-            </select>
-
-            <select
-              value={productTypeFilter}
-              onChange={e => setProductTypeFilter(e.target.value)}
-              className="px-3 py-1.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500 bg-gray-50/50 text-gray-700"
-            >
-              <option value="">全部产品类型 (委内/委外)</option>
-              <option value="委内">委内</option>
-              <option value="委外">委外</option>
-            </select>
-
-            {(searchTerm || categoryL1Filter || productTypeFilter) && (
-              <button
-                onClick={() => { setSearchTerm(''); setCategoryL1Filter(''); setProductTypeFilter(''); }}
-                className="text-xs text-purple-700 hover:underline px-2 py-1"
+            {/* 2. 一级分类 */}
+            <div className="flex items-center gap-2">
+              <label className="text-xs text-gray-700 shrink-0 font-normal">一级分类:</label>
+              <select
+                value={categoryL1Filter}
+                onChange={e => {
+                  setCategoryL1Filter(e.target.value);
+                  setCategoryL2Filter('');
+                  setCategoryL3Filter('');
+                }}
+                className="w-full px-3 py-1.5 text-xs rounded-md border border-sky-200/80 bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-amber-500 shadow-2xs cursor-pointer"
               >
-                清空筛选
-              </button>
-            )}
-          </div>
+                <option value="">不限</option>
+                {categoryL1Options.map(opt => (
+                  <option key={opt} value={opt}>{opt}</option>
+                ))}
+              </select>
+            </div>
 
-          {/* Preset Buttons & Export */}
-          <div className="flex flex-wrap items-center space-x-2 shrink-0 text-xs">
-            <button
-              onClick={handleExportExcel}
-              className="flex items-center space-x-1.5 bg-purple-700 hover:bg-purple-800 text-white px-3 py-1.5 rounded-xl text-xs font-semibold shadow-xs transition-all"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>导出数据</span>
-            </button>
+            {/* 3. 二级分类 */}
+            <div className="flex items-center gap-2">
+              <label className="text-xs text-gray-700 shrink-0 font-normal">二级分类:</label>
+              <select
+                value={categoryL2Filter}
+                onChange={e => {
+                  setCategoryL2Filter(e.target.value);
+                  setCategoryL3Filter('');
+                }}
+                className="w-full px-3 py-1.5 text-xs rounded-md border border-sky-200/80 bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-amber-500 shadow-2xs cursor-pointer"
+              >
+                <option value="">不限</option>
+                {categoryL2Options.map(opt => (
+                  <option key={opt} value={opt}>{opt}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* 4. 三级分类 */}
+            <div className="flex items-center gap-2">
+              <label className="text-xs text-gray-700 shrink-0 font-normal">三级分类:</label>
+              <select
+                value={categoryL3Filter}
+                onChange={e => setCategoryL3Filter(e.target.value)}
+                className="w-full px-3 py-1.5 text-xs rounded-md border border-sky-200/80 bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-amber-500 shadow-2xs cursor-pointer"
+              >
+                <option value="">不限</option>
+                {categoryL3Options.map(opt => (
+                  <option key={opt} value={opt}>{opt}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* 5. 策略代码 */}
+            <div className="flex items-center gap-2">
+              <label className="text-xs text-gray-700 shrink-0 font-normal">策略代码:</label>
+              <select
+                value={strategyCodeFilter}
+                onChange={e => setStrategyCodeFilter(e.target.value)}
+                className="w-full px-3 py-1.5 text-xs rounded-md border border-sky-200/80 bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-amber-500 shadow-2xs cursor-pointer"
+              >
+                <option value="">不限</option>
+                {strategyCodeOptions.map(opt => (
+                  <option key={opt} value={opt}>{opt}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* 6. 产品类型 */}
+            <div className="flex items-center gap-2">
+              <label className="text-xs text-gray-700 shrink-0 font-normal">产品类型:</label>
+              <select
+                value={productTypeFilter}
+                onChange={e => setProductTypeFilter(e.target.value)}
+                className="w-full px-3 py-1.5 text-xs rounded-md border border-sky-200/80 bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-amber-500 shadow-2xs cursor-pointer"
+              >
+                <option value="">不限</option>
+                {productTypeOptions.map(opt => (
+                  <option key={opt} value={opt}>{opt}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* 7. 业绩基准 */}
+            <div className="flex items-center gap-2">
+              <label className="text-xs text-gray-700 shrink-0 font-normal">业绩基准:</label>
+              <select
+                value={benchmarkFilter}
+                onChange={e => setBenchmarkFilter(e.target.value)}
+                className="w-full px-3 py-1.5 text-xs rounded-md border border-sky-200/80 bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-amber-500 shadow-2xs cursor-pointer truncate"
+              >
+                <option value="">不限</option>
+                {benchmarkOptions.map(opt => (
+                  <option key={opt} value={opt}>{opt}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* 8. 查询按钮 & 导出按钮 */}
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                className="bg-amber-500 hover:bg-amber-600 text-white px-6 py-1.5 rounded-md text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+              >
+                查询
+              </button>
+
+              {hasActiveFilter && (
+                <button
+                  onClick={resetAllFilters}
+                  className="text-xs text-amber-700 hover:underline px-1 py-1 font-medium cursor-pointer"
+                >
+                  重置
+                </button>
+              )}
+
+              <button
+                onClick={handleExportExcel}
+                className="flex items-center space-x-1.5 bg-purple-700 hover:bg-purple-800 text-white px-3 py-1.5 rounded-md text-xs font-semibold shadow-2xs transition-all cursor-pointer ml-auto"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>导出数据</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -656,75 +840,49 @@ export const PerformanceAnalysisView: React.FC<PerformanceAnalysisViewProps> = (
               <span>分析时间区间:</span>
             </div>
             
-            {/* Presets */}
+            {/* Multi-Select Interval Pills */}
             <div className="flex flex-wrap items-center space-x-1 bg-gray-100/80 p-0.5 rounded-xl border border-gray-200">
+              {ALL_TIME_INTERVALS.map(item => {
+                const isSelected = selectedIntervals.has(item.key);
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => toggleInterval(item.key)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer flex items-center space-x-1 ${
+                      isSelected
+                        ? 'bg-purple-700 text-white shadow-2xs'
+                        : 'text-gray-600 hover:text-gray-900 hover:bg-white'
+                    }`}
+                  >
+                    {isSelected && <Check className="w-3 h-3 text-white shrink-0" />}
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Quick Action Controls */}
+            <div className="flex items-center space-x-1 text-[11px]">
               <button
                 type="button"
-                onClick={() => handleSelectPreset('YTD')}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${
-                  datePreset === 'YTD' ? 'bg-purple-700 text-white shadow-2xs' : 'text-gray-600 hover:text-gray-900 hover:bg-white'
-                }`}
+                onClick={handleSelectAllIntervals}
+                className="text-purple-700 hover:underline px-1 py-0.5 font-medium cursor-pointer"
               >
-                今年以来
+                全选
               </button>
+              <span className="text-gray-300">|</span>
               <button
                 type="button"
-                onClick={() => handleSelectPreset('1M')}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${
-                  datePreset === '1M' ? 'bg-purple-700 text-white shadow-2xs' : 'text-gray-600 hover:text-gray-900 hover:bg-white'
-                }`}
+                onClick={handleResetIntervals}
+                className="text-gray-500 hover:underline px-1 py-0.5 cursor-pointer"
               >
-                近1月
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSelectPreset('3M')}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${
-                  datePreset === '3M' ? 'bg-purple-700 text-white shadow-2xs' : 'text-gray-600 hover:text-gray-900 hover:bg-white'
-                }`}
-              >
-                近3月
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSelectPreset('6M')}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${
-                  datePreset === '6M' ? 'bg-purple-700 text-white shadow-2xs' : 'text-gray-600 hover:text-gray-900 hover:bg-white'
-                }`}
-              >
-                近6月
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSelectPreset('1Y')}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${
-                  datePreset === '1Y' ? 'bg-purple-700 text-white shadow-2xs' : 'text-gray-600 hover:text-gray-900 hover:bg-white'
-                }`}
-              >
-                近1年
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSelectPreset('Inception')}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${
-                  datePreset === 'Inception' ? 'bg-purple-700 text-white shadow-2xs' : 'text-gray-600 hover:text-gray-900 hover:bg-white'
-                }`}
-              >
-                成立以来
-              </button>
-              <button
-                type="button"
-                onClick={handleSelectCustomPreset}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
-                  datePreset === 'custom' ? 'bg-purple-700 text-white shadow-2xs' : 'text-gray-600 hover:text-gray-900 hover:bg-white'
-                }`}
-              >
-                自定义区间
+                重置
               </button>
             </div>
 
-            {/* Custom Date Pickers & Query Button - Only shown when custom range is selected */}
-            {datePreset === 'custom' && (
+            {/* Custom Date Pickers & Query Button - Only shown when custom range is checked */}
+            {selectedIntervals.has('custom') && (
               <div className="flex items-center space-x-1.5 ml-1 animate-in fade-in duration-150">
                 <input
                   type="date"
@@ -751,14 +909,6 @@ export const PerformanceAnalysisView: React.FC<PerformanceAnalysisViewProps> = (
                 </button>
               </div>
             )}
-          </div>
-
-          {/* Active Date Tag Indicator */}
-          <div className="flex items-center space-x-2 text-xs text-purple-900 bg-purple-50 px-3 py-1.5 rounded-xl border border-purple-200 shrink-0 shadow-2xs">
-            <Clock className="w-3.5 h-3.5 text-purple-600" />
-            <span className="font-mono font-bold">
-              {appliedStartDate} ~ {appliedEndDate} ({calculateDays(appliedStartDate, appliedEndDate)}天)
-            </span>
           </div>
         </div>
 
@@ -802,8 +952,7 @@ export const PerformanceAnalysisView: React.FC<PerformanceAnalysisViewProps> = (
 
                 {/* Dynamic Groups */}
                 {activeColumnGroups.filter(g => visibleGroups[g.key]).map(grp => {
-                  // Skip accountCode and accountName if basic group visible (since they are sticky on left)
-                  const cols = grp.cols.filter(c => c.key !== 'accountCode' && c.key !== 'accountName');
+                  const cols = grp.cols.filter(c => isColVisible(c));
                   if (cols.length === 0) return null;
 
                   return (
@@ -825,28 +974,20 @@ export const PerformanceAnalysisView: React.FC<PerformanceAnalysisViewProps> = (
               <tr className="border-b border-gray-200 text-[11px] text-gray-600">
                 {/* Sticky Columns sub-row spacers */}
                 <th
-                  onClick={() => handleSort('accountCode')}
-                  className="p-2.5 sticky left-0 bg-purple-50 text-purple-950 z-20 shadow-r border-r border-purple-200 cursor-pointer hover:bg-purple-100"
+                  className="p-2.5 sticky left-0 bg-purple-50 text-purple-950 z-20 shadow-r border-r border-purple-200"
                 >
-                  <div className="flex items-center justify-between">
-                    <span>专户代码</span>
-                    <ArrowUpDown className="w-3 h-3 text-purple-400" />
-                  </div>
+                  <span>专户代码</span>
                 </th>
                 <th
-                  onClick={() => handleSort('accountName')}
-                  className="p-2.5 sticky left-[100px] bg-purple-50 text-purple-950 z-20 shadow-r border-r border-purple-200 cursor-pointer hover:bg-purple-100"
+                  className="p-2.5 sticky left-[100px] bg-purple-50 text-purple-950 z-20 shadow-r border-r border-purple-200"
                 >
-                  <div className="flex items-center justify-between">
-                    <span>专户名称</span>
-                    <ArrowUpDown className="w-3 h-3 text-purple-400" />
-                  </div>
+                  <span>专户名称</span>
                 </th>
 
                 {/* Individual Columns */}
                 {activeColumnGroups.filter(g => visibleGroups[g.key]).map(grp => {
                   return grp.cols
-                    .filter(col => col.key !== 'accountCode' && col.key !== 'accountName')
+                    .filter(col => isColVisible(col))
                     .map(col => {
                       const isSorted = sortField === col.key;
                       return (
@@ -916,7 +1057,7 @@ export const PerformanceAnalysisView: React.FC<PerformanceAnalysisViewProps> = (
                       const isReturnGroup = grp.key === 'return' || grp.key === 'bmReturn' || grp.key === 'excess';
 
                       return grp.cols
-                        .filter(col => col.key !== 'accountCode' && col.key !== 'accountName')
+                        .filter(col => isColVisible(col))
                         .map(col => {
                           const val = item[col.key];
                           return (
