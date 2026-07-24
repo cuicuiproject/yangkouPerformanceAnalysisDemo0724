@@ -53,6 +53,23 @@ const COLUMN_GROUPS: ColumnGroupDef[] = [
       { key: 'tagCode', label: '标签代码' },
       { key: 'productType', label: '产品类型' },
       { key: 'benchmarkName', label: '业绩比较基准' },
+      { key: 'managerName', label: '专户管理人' },
+      { key: 'approvalQuota', label: '批复额度(亿)' },
+      { key: 'approvalNumber', label: '批复编号' },
+    ]
+  },
+  {
+    key: 'assetInfo',
+    title: '资产信息',
+    colorBg: 'bg-slate-100',
+    colorText: 'text-slate-900',
+    borderColor: 'border-slate-300',
+    cols: [
+      { key: 'navAmount', label: '资产净值(亿)' },
+      { key: 'unitNav', label: '单位净值' },
+      { key: 'startDate', label: '运作开始日' },
+      { key: 'endDate', label: '到期日期' },
+      { key: 'navDate', label: '最新净值日' },
     ]
   },
   {
@@ -159,20 +176,6 @@ const COLUMN_GROUPS: ColumnGroupDef[] = [
       { key: 'calmarInception', label: '成立以来卡玛比率' },
     ]
   },
-  {
-    key: 'assetInfo',
-    title: '资产信息',
-    colorBg: 'bg-slate-100',
-    colorText: 'text-slate-900',
-    borderColor: 'border-slate-300',
-    cols: [
-      { key: 'navAmount', label: '资产净值(亿)' },
-      { key: 'unitNav', label: '单位净值' },
-      { key: 'startDate', label: '运作开始日' },
-      { key: 'endDate', label: '到期日期' },
-      { key: 'navDate', label: '最新净值日' },
-    ]
-  }
 ];
 
 export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
@@ -342,7 +345,10 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
       { '字段名称': '今年以来超额回报(%)', '数值/内容': perfData.excessReturnYTD },
       { '字段名称': '成立以来收益率(%)', '数值/内容': perfData.returnInception },
       { '字段名称': '夏普比率', '数值/内容': perfData.sharpeYTD },
-      { '字段名称': '业绩比较基准', '数值/内容': account.benchmarkName }
+      { '字段名称': '业绩比较基准', '数值/内容': account.benchmarkName },
+      { '字段名称': '专户管理人', '数值/内容': account.managerName || '——' },
+      { '字段名称': '批复额度(亿)', '数值/内容': account.approvalQuota ?? '——' },
+      { '字段名称': '批复编号', '数值/内容': account.approvalNumber || '——' }
     ];
 
     const workbook = XLSX.utils.book_new();
@@ -390,10 +396,21 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
               <span>{account.investDepartment}</span>
               <span>·</span>
               <span>投资经理: <strong className="text-white">{account.investManager}</strong></span>
+              {account.managerName && (
+                <>
+                  <span>·</span>
+                  <span>管理人: <strong className="text-white">{account.managerName}</strong></span>
+                </>
+              )}
               <span>·</span>
               <span>分类: {account.categoryL1} / {account.categoryL2}</span>
               <span>·</span>
               <span>基准: {account.benchmarkName}</span>
+            </p>
+            <p className="text-xs text-purple-200/80 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>批复编号: <strong className="text-white">{account.approvalNumber || '——'}</strong></span>
+              <span>·</span>
+              <span>批复额度: <strong className="text-white">{account.approvalQuota ?? '——'} 亿元</strong></span>
             </p>
           </div>
         </div>
@@ -406,7 +423,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
           </div>
 
           <div className="bg-purple-900/60 p-2.5 rounded-xl border border-purple-700/40">
-            <span className="text-[10px] text-purple-300 font-sans block">资产规模(AUM)</span>
+            <span className="text-[10px] text-purple-300 font-sans block">资产规模</span>
             <strong className="text-base text-purple-100">{account.aum} 亿元</strong>
           </div>
 
@@ -592,23 +609,6 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                 />
               </div>
 
-              {/* Page Size Selector */}
-              <div className="flex items-center space-x-1.5 text-xs text-gray-600">
-                <span className="shrink-0 font-medium">每页:</span>
-                <select
-                  value={navPageSize}
-                  onChange={e => {
-                    setNavPageSize(Number(e.target.value));
-                    setNavPage(1);
-                  }}
-                  className="px-2 py-1 text-xs rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white"
-                >
-                  <option value={10}>10条/页</option>
-                  <option value={15}>15条/页</option>
-                  <option value={20}>20条/页</option>
-                  <option value={50}>50条/页</option>
-                </select>
-              </div>
             </div>
           </div>
 

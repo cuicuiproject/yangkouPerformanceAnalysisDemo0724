@@ -63,6 +63,8 @@ export const INITIAL_ACCOUNTS: SpecialAccount[] = [
     excessReturn: 6.15,
     riskLevel: 'R2 中低风险',
     remarks: '运行良好，回撤控制优异',
+    approvalQuota: 20,
+    approvalNumber: '2026标投决041号',
     updatedAt: '2026-07-20 16:30'
   },
   {
@@ -91,6 +93,8 @@ export const INITIAL_ACCOUNTS: SpecialAccount[] = [
     excessReturn: 6.50,
     riskLevel: 'R2 中低风险',
     remarks: '委外管理人每季报送风控指标',
+    approvalQuota: 30,
+    approvalNumber: '2026标投决056号',
     updatedAt: '2026-07-21 10:15'
   },
   {
@@ -118,6 +122,8 @@ export const INITIAL_ACCOUNTS: SpecialAccount[] = [
     excessReturn: 12.60,
     riskLevel: 'R4 中高风险',
     remarks: '超额收益稳定，多因子策略',
+    approvalQuota: 15,
+    approvalNumber: '2026标投决032号',
     updatedAt: '2026-07-22 09:00'
   },
   {
@@ -145,6 +151,8 @@ export const INITIAL_ACCOUNTS: SpecialAccount[] = [
     excessReturn: 12.30,
     riskLevel: 'R3 中风险',
     remarks: '高股息防御性配置，股息收益显著',
+    approvalQuota: 35,
+    approvalNumber: '2026标投决028号',
     updatedAt: '2026-07-19 14:20'
   },
   {
@@ -172,6 +180,8 @@ export const INITIAL_ACCOUNTS: SpecialAccount[] = [
     excessReturn: 1.30,
     riskLevel: 'R1 低风险',
     remarks: '日增申赎灵活，资金调配首选',
+    approvalQuota: 50,
+    approvalNumber: '2026标投决012号',
     updatedAt: '2026-07-22 11:30'
   },
   {
@@ -200,6 +210,8 @@ export const INITIAL_ACCOUNTS: SpecialAccount[] = [
     excessReturn: 4.20,
     riskLevel: 'R3 中风险',
     remarks: '跨资产类别动态轮动',
+    approvalQuota: 18,
+    approvalNumber: '2026标投决067号',
     updatedAt: '2026-07-18 17:00'
   },
   {
@@ -227,6 +239,8 @@ export const INITIAL_ACCOUNTS: SpecialAccount[] = [
     excessReturn: 4.60,
     riskLevel: 'R3 中风险',
     remarks: '到期顺利清算中',
+    approvalQuota: 8,
+    approvalNumber: '2026标投决045号',
     updatedAt: '2026-07-15 09:10'
   }
 ];

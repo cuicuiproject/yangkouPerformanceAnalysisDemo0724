@@ -12,7 +12,9 @@ export interface SpecialAccount {
   
   managementType: ManagementType; // 委外委内
   managerName?: string; // 管理人名称 (委外专户)
-  
+  approvalQuota?: number; // 批复额度(亿元)
+  approvalNumber?: string; // 批复编号
+
   categoryL1: string; // 一级分类
   categoryL2: string; // 二级分类
   categoryL3: string; // 三级分类
@@ -48,6 +50,9 @@ export interface AccountPerformanceData {
   tagCode: string;             // 6. 标签代码
   productType: string;         // 7. 产品类型 (委外/委内)
   benchmarkName: string;       // 8. 业绩比较基准
+  managerName: string;          // 9. 专户管理人
+  approvalQuota: number;        // 10. 批复额度(亿元)
+  approvalNumber: string;       // 11. 批复编号
   strategyCode?: string;       // 策略代码
 
   // 2. 收益率(%) (7个)

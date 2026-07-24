@@ -32,6 +32,9 @@ export function generatePerformanceData(account: SpecialAccount): AccountPerform
   const tagCode = `TAG-${accountCode.replace(/\D/g, '').slice(0, 4) || '1001'}`;
   const productType = account.managementType || '委内';
   const benchmarkName = account.benchmarkName || '沪深300指数';
+  const managerName = account.managerName || '——';
+  const approvalQuota = account.approvalQuota ?? 0;
+  const approvalNumber = account.approvalNumber || '——';
 
   // 2. 收益率(%) (7个)
   const return1M = Number((0.3 + rand1 * 1.2 - 0.2).toFixed(2));
@@ -105,7 +108,14 @@ export function generatePerformanceData(account: SpecialAccount): AccountPerform
   const navAmount = Number((account.aum || 10.0).toFixed(2));
   const unitNav = Number((account.unitNav || 1.052).toFixed(4));
   const startDate = account.establishmentDate || '2023-01-15';
-  const endDate = '永续';
+  const endDate = account.status === '清算中'
+    ? '2026-08-31'
+    : account.status === '已终止'
+    ? '2026-06-30'
+    : (() => {
+        const establishedYear = parseInt(account.establishmentDate?.slice(0, 4) || '2023', 10);
+        return `${establishedYear + 5}-12-31`;
+      })();
   const navDate = '2026-07-21';
 
   return {
@@ -118,6 +128,9 @@ export function generatePerformanceData(account: SpecialAccount): AccountPerform
     tagCode,
     productType,
     benchmarkName,
+    managerName,
+    approvalQuota,
+    approvalNumber,
     strategyCode: account.strategyCode || '',
 
     return1M,

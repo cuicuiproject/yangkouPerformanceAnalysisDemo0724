@@ -20,7 +20,8 @@ import {
   ShieldAlert,
   BarChart2,
   ExternalLink,
-  Calendar
+  Calendar,
+  FileText
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 
@@ -82,6 +83,23 @@ const COLUMN_GROUPS: ColumnGroupDef[] = [
       { key: 'tagCode', label: '标签代码' },
       { key: 'productType', label: '产品类型' },
       { key: 'benchmarkName', label: '业绩比较基准' },
+      { key: 'managerName', label: '专户管理人' },
+      { key: 'approvalQuota', label: '批复额度(亿)' },
+      { key: 'approvalNumber', label: '批复编号' },
+    ]
+  },
+  {
+    key: 'assetInfo',
+    title: '资产信息',
+    colorBg: 'bg-slate-100',
+    colorText: 'text-slate-900',
+    borderColor: 'border-slate-300',
+    cols: [
+      { key: 'navAmount', label: '资产净值(亿)' },
+      { key: 'unitNav', label: '单位净值' },
+      { key: 'startDate', label: '运作开始日' },
+      { key: 'endDate', label: '到期日期' },
+      { key: 'navDate', label: '最新净值日' },
     ]
   },
   {
@@ -204,20 +222,6 @@ const COLUMN_GROUPS: ColumnGroupDef[] = [
       { key: 'calmarInception', label: '成立以来', intervalKey: 'Inception' },
     ]
   },
-  {
-    key: 'assetInfo',
-    title: '资产信息',
-    colorBg: 'bg-slate-100',
-    colorText: 'text-slate-900',
-    borderColor: 'border-slate-300',
-    cols: [
-      { key: 'navAmount', label: '资产净值(亿)' },
-      { key: 'unitNav', label: '单位净值' },
-      { key: 'startDate', label: '运作开始日' },
-      { key: 'endDate', label: '到期日期' },
-      { key: 'navDate', label: '最新净值日' },
-    ]
-  }
 ];
 
 export const PerformanceAnalysisView: React.FC<PerformanceAnalysisViewProps> = ({ accounts }) => {
@@ -618,6 +622,9 @@ export const PerformanceAnalysisView: React.FC<PerformanceAnalysisViewProps> = (
       '标签代码': item.tagCode,
       '产品类型': item.productType,
       '业绩比较基准': item.benchmarkName,
+      '专户管理人': item.managerName,
+      '批复额度(亿)': item.approvalQuota,
+      '批复编号': item.approvalNumber,
 
       // 收益率(%) (7)
       '近1月收益率(%)': item.return1M,
@@ -965,7 +972,7 @@ export const PerformanceAnalysisView: React.FC<PerformanceAnalysisViewProps> = (
                     </th>
                   );
                 })}
-                <th className="p-3 text-center bg-gray-100 text-gray-700 min-w-[70px]">
+                <th className="p-3 text-center bg-gray-100 text-gray-700 min-w-[120px]">
                   操作
                 </th>
               </tr>
@@ -1013,7 +1020,7 @@ export const PerformanceAnalysisView: React.FC<PerformanceAnalysisViewProps> = (
                     });
                 })}
 
-                <th className="p-2.5 text-center font-semibold text-gray-700">明细</th>
+                <th className="p-2.5 text-center font-semibold text-gray-700">操作</th>
               </tr>
             </thead>
 
@@ -1069,13 +1076,21 @@ export const PerformanceAnalysisView: React.FC<PerformanceAnalysisViewProps> = (
                     })}
 
                     <td className="p-2.5 text-center">
-                      <button
-                        onClick={() => handleOpenProductDetail(item.id)}
-                        className="p-1 text-purple-600 hover:text-purple-900 hover:bg-purple-100 rounded-lg transition-all"
-                        title="点击进入专户产品详情页面"
-                      >
-                        <Eye className="w-4 h-4" />
-                      </button>
+                      <div className="flex items-center justify-center gap-1">
+                        <button
+                          onClick={() => handleOpenProductDetail(item.id)}
+                          className="p-1 text-purple-600 hover:text-purple-900 hover:bg-purple-100 rounded-lg transition-all"
+                          title="点击进入专户产品详情页面"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </button>
+                        <button
+                          className="p-1 text-amber-600 hover:text-amber-900 hover:bg-amber-100 rounded-lg transition-all"
+                          title="查看批复信息"
+                        >
+                          <FileText className="w-4 h-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
